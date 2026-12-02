@@ -1,59 +1,57 @@
 import config, inputs, kinematics, time
-import math # Added for trigonometric functions (sin, cos)
+import math
 from machine import PWM, ADC, Pin
 
 def safe_duty(servo, duty):
-    # Make sure the angle is within the range of 0 to 180 degrees
     if config.D_MIN <= duty <= config.D_MAX:
         servo.duty_u16(duty)
     else:
         print(f"Duty cycle {duty} is out of range.")
-        return
 
-# Make sure angle set safe
-def safe_angle(servo, angle):
-    if 0 <= angle <= 180:
-        duty = inputs.translate(angle)
-        safe_duty(servo, duty)
+def safe_angle(servo, angle, name="servo"):
+    if angle < 0 or angle > 180:
+        print(f"Warning: {name} angle {angle:.1f} clamped to [0, 180]")
+    clamped = max(0.0, min(180.0, angle))
+    duty = inputs.translate(clamped)
+    safe_duty(servo, duty)
 
-L1 = 155
-L2 = 155
+L1 = config.L1
+L2 = config.L2
 
 # Circle Parameters
 CENTER_X = config.PAPER_WIDTH / 2 + config.PAPER_X_OFFSET
 CENTER_Y = config.PAPER_HEIGHT / 2 + config.PAPER_Y_OFFSET
-RADIUS = 40  # Adjust the radius of the circle (in mm or your grid scale)
-SPEED = 0.05 # Speed of drawing (angular step in radians)
+RADIUS = 25     # mm (start small and increase once verified on hardware)
+SPEED = 0.05    # radians per step
 
-# We track the angle globally or pass it through
 phi = 0.0
 
 def ITS_ALIVE():
     global phi
-    
-    # Calculate circle coordinates based on phi (trig math)
+
     x_cord = CENTER_X + RADIUS * math.cos(phi)
     y_cord = CENTER_Y + RADIUS * math.sin(phi)
-    
-    # #Ugly math (Inverse Kinematics)
-    theta1, theta2 = kinematics.inverse_kinematics(x_cord, y_cord, -1000, 1600, L1=L1, L2=L2)
-    
-    print(f"Drawing: x={x_cord:.2f}, y={y_cord:.2f}, theta1={theta1:.2f}, theta2={theta2:.2f}")
-    
-    safe_angle(config.shoulder_pwm, theta1 + 90)
-    safe_angle(config.elbow_pwm, theta2)
-    
-    # Increment angle to continue around the circle (reset at 2*pi)
+
+    theta1, theta2 = kinematics.inverse_kinematics(x_cord, y_cord, L1, L2)
+
+    if theta1 is None or theta2 is None:
+        print(f"Out of reach at x={x_cord:.2f}, y={y_cord:.2f}")
+    else:
+        shoulder_angle = theta1 + 90
+        elbow_angle = theta2
+        print(f"x={x_cord:.2f}, y={y_cord:.2f} -> s={shoulder_angle:.1f}, e={elbow_angle:.1f}")
+        safe_angle(config.shoulder_pwm, shoulder_angle, "shoulder")
+        safe_angle(config.elbow_pwm, elbow_angle, "elbow")
+
     phi += SPEED
     if phi >= 2 * math.pi:
         phi = 0.0
 
-#PEN!
-inputs.pen_control()  # Set the initial pen state
-
 def main():
     """Main entry point to run the robotic arm control."""
     print("Starting Arm Control...")
+    inputs.pen_control()
     while True:
+        inputs.pen_control()
         ITS_ALIVE()
-        time.sleep(0.05) # Reduced delay for a smoother motion
+        time.sleep(0.05)

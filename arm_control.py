@@ -8,15 +8,15 @@ L1 = config.L1
 L2 = config.L2
 
 # Wider workspace box in mm (keep inside your arm's max reach: L1 + L2)
-X_MIN, X_MAX = -160.0, 160.0
-Y_MIN, Y_MAX = 30.0, 260.0
+X_MIN, X_MAX = -90.0, 90.0 #40,40 # -90, 90
+Y_MIN, Y_MAX = 60.0, 250.0 #20,120 # 60, 250
 
 # Adjust these if printing raw_x, raw_y shows knobs only span part of 0..65535
 RAW_X_MIN, RAW_X_MAX = 0, 65535
 RAW_Y_MIN, RAW_Y_MAX = 0, 65535
 
 # Smaller deadband so gentle knob turns register smoothly without jitter
-DEADBAND = 150
+DEADBAND = 250
 
 
 def map_range(val, in_min, in_max, out_min, out_max):
@@ -56,7 +56,11 @@ def main(shoulder_servo, elbow_servo, pen_servo):
     last_y = None
     # Start near center-front of the workspace
     cur_x = 0.0
-    cur_y = 140.0
+    cur_y = (Y_MIN + Y_MAX) / 2.0 + config.PAPER_Y_OFFSET
+    target_x = 0.0
+    target_y = cur_y
+    pen_down = False
+    last_btn = 1
 
     while True:
         # Toggle pen up/down only when button state changes
@@ -78,6 +82,8 @@ def main(shoulder_servo, elbow_servo, pen_servo):
 
         # Compute inverse kinematics and drive shoulder and elbow servos independently
         theta1, theta2 = kinematics.inverse_kinematics(cur_x, cur_y, L1, L2)
+        shoulder_angle = theta1 + 90.0 if theta1 is not None else None
+        elbow_angle = theta2 if theta2 is not None else None
         if theta1 is not None and theta2 is not None:
             shoulder_angle = theta1 + 90.0
             elbow_angle = theta2

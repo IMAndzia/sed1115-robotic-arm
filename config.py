@@ -18,7 +18,7 @@ shoulder_pwm.freq(50)
 elbow_pwm.freq(50)
 
 # Duty cycle limits and pen positions
-D_MIN = 2300
+D_MIN = 500
 D_MAX = 7500
 PEN_UP = 2300
 PEN_DOWN = 3000
@@ -26,8 +26,8 @@ PEN_DOWN = 3000
 # Paper dimensions and offset (kept comfortably inside ~310 mm arm reach)
 PAPER_WIDTH = 215.9   # mm, US Letter
 PAPER_HEIGHT = 279.4  # mm
-PAPER_X_OFFSET = -50  # shifts center X closer to arm base
-PAPER_Y_OFFSET = 60   # keeps circle within L1 + L2 reach
+PAPER_X_OFFSET = 0  # shifts center X closer to arm base -20
+PAPER_Y_OFFSET = 0   # keeps circle within L1 + L2 reach  45
 
 pen_switch = Pin(12, Pin.IN, Pin.PULL_DOWN)
 pen_pwm = PWM(Pin(2))
@@ -35,5 +35,5 @@ pen_pwm.freq(50)
 pen_write = False
 last_pen_button_state = 0
 
-Maximum_coordinates_x, Maximum_coordinates_y = 200, 200
-Minimum_coordinates_x, Minimum_coordinates_y = -200, 50
+Maximum_coordinates_x, Maximum_coordinates_y = 100, 200 # 200,200, 10
+Minimum_coordinates_x, Minimum_coordinates_y = -220, 20 # 200, 20

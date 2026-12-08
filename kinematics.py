@@ -5,7 +5,7 @@ def inverse_kinematics(x_mm: float, y_mm: float, L1: float, L2: float):
     Converts Cartesian (x_mm, y_mm) coordinates into shoulder and elbow angles (in degrees)
     using the Law of Cosines. Returns (None, None) if the target is out of reach.
     """
-    distance = math.hypot(x_mm, y_mm)
+    distance = math.sqrt(x_mm**2 + y_mm**2)
 
     if distance == 0 or distance > (L1 + L2) or distance < abs(L1 - L2):
         return None, None

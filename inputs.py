@@ -27,4 +27,4 @@ def pen_control():
         print(f"Pen state changed: {'Ready!' if pen_write else 'Waiting!'}")
         pen_state = config.PEN_DOWN if pen_write else config.PEN_UP
         arm_control.safe_duty(config.pen_pwm, pen_state)
-    last_pen_button_state = current_pen_button_state
+    last_pen_button_state = current_pen_button_state    
